@@ -232,18 +232,41 @@ The test suite uses the database settings in `.env`. Run it from the project roo
 ## 📁 Project structure
 
 ```text
-src/main/java/com/example/elearning/
-├── config/       Application startup and configuration
-├── controller/   Web routes and page navigation
-├── exception/    Custom exceptions and global error handling
-├── model/        JPA entities and OOP types
-├── repository/   Spring Data JPA database interfaces
-└── service/      Application rules and background report task
+E-Learning-Management-System/
+├── .env.example
+├── .gitignore
+├── README.md
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+├── docs/
+│   ├── deployment-railway.md
+│   ├── testing-plan.md
+│   └── uml/
+├── src/
+│   ├── main/
+│   │   ├── java/com/example/elearning/
+│   │   │   ├── ElearningApplication.java
+│   │   │   ├── config/       Startup configuration and password utility
+│   │   │   ├── controller/   Web routes and page navigation
+│   │   │   ├── exception/    Custom exceptions and global error handling
+│   │   │   ├── model/        JPA entities and OOP types
+│   │   │   ├── repository/   Spring Data JPA database interfaces
+│   │   │   └── service/      Application rules and background report task
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── static/css/app.css
+│   │       └── templates/
+│   │           ├── error.html
+│   │           ├── login.html
+│   │           ├── register.html
+│   │           ├── admin/
+│   │           ├── instructor/
+│   │           └── student/
+│   └── test/java/com/example/elearning/
+│       └── Service and application tests
 
-src/main/resources/
-├── static/       CSS and JavaScript assets
-├── templates/    Thymeleaf pages
-└── application.properties
+# The local static/js directory is currently empty; Git does not track empty folders.
 ```
 
 ## ☁️ Deployment
