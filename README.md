@@ -82,6 +82,114 @@ The application is organized into controllers, services, repositories, models, e
 
 The application uses JPA entities for users, courses, enrollments, lessons, lesson progress, quizzes, questions, quiz results, assignments, and submissions. Relationships connect instructors to courses, courses to learning materials, and students to their enrollments and work.
 
+## 📊 UML class diagram
+
+This diagram shows the main model classes, inheritance, progress interface, and entity relationships implemented in ELMS.
+
+```mermaid
+classDiagram
+    class User {
+        <<abstract>>
+        #id: Long
+        #name: String
+        #email: String
+        #password: String
+        +getDashboardType(): String
+        +getRole(): String
+    }
+
+    class Student
+    class Instructor
+    class Admin
+
+    User <|-- Student
+    User <|-- Instructor
+    User <|-- Admin
+
+    class Course {
+        -id: Long
+        -title: String
+        -description: String
+        -category: String
+    }
+
+    class Enrollment {
+        -id: Long
+        -enrollmentDate: LocalDate
+    }
+
+    class Lesson {
+        -id: Long
+        -title: String
+        -content: String
+        -lessonOrder: int
+    }
+
+    class LessonProgress {
+        -id: Long
+        -completed: boolean
+    }
+
+    class Quiz {
+        -id: Long
+        -title: String
+    }
+
+    class Question {
+        -id: Long
+        -questionText: String
+        -optionA: String
+        -optionB: String
+        -optionC: String
+        -optionD: String
+        -correctAnswer: String
+    }
+
+    class QuizResult {
+        -id: Long
+        -score: int
+        -totalQuestions: int
+        -date: LocalDateTime
+    }
+
+    class Assignment {
+        -id: Long
+        -title: String
+        -description: String
+        -deadline: LocalDate
+    }
+
+    class Submission {
+        -id: Long
+        -submissionText: String
+        -grade: String
+        -feedback: String
+        -submissionDate: LocalDateTime
+    }
+
+    class ProgressTrackable {
+        <<interface>>
+        +calculateProgress(completedLessons: int, totalLessons: int): double
+    }
+
+    class ProgressService
+    ProgressTrackable <|.. ProgressService
+
+    Instructor "1" --> "0..*" Course : teaches
+    Student "1" --> "0..*" Enrollment : enrolls
+    Course "1" --> "0..*" Enrollment : has
+    Course "1" --> "0..*" Lesson : contains
+    Student "1" --> "0..*" LessonProgress : tracks
+    Lesson "1" --> "0..*" LessonProgress : has progress
+    Course "1" --> "0..*" Quiz : contains
+    Quiz "1" --> "0..*" Question : contains
+    Student "1" --> "0..*" QuizResult : receives
+    Quiz "1" --> "0..*" QuizResult : has results
+    Course "1" --> "0..*" Assignment : contains
+    Assignment "1" --> "0..*" Submission : receives
+    Student "1" --> "0..*" Submission : submits
+```
+
 ## 🚀 Run locally
 
 ### Requirements
