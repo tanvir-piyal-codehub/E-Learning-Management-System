@@ -1,0 +1,40 @@
+@startuml
+actor Student
+participant Browser
+participant StudentController
+participant CourseService
+participant CourseRepository
+participant EnrollmentService
+participant EnrollmentRepository
+database MySQL
+
+Student -> Browser : Click Enroll
+Browser -> StudentController : POST /student/courses/{id}/enroll
+StudentController -> StudentController : Check logged-in Student session
+StudentController -> CourseService : getCourseById(id)
+CourseService -> CourseRepository : findById(id)
+CourseRepository -> MySQL : SELECT course
+MySQL --> CourseRepository : Course row
+CourseRepository --> CourseService : Course
+CourseService --> StudentController : Course
+
+StudentController -> EnrollmentService : enrollStudent(student, course)
+EnrollmentService -> EnrollmentRepository : existsByStudentAndCourse(...)
+EnrollmentRepository -> MySQL : Check matching enrollment
+MySQL --> EnrollmentRepository : true or false
+
+alt Already enrolled
+  EnrollmentRepository --> EnrollmentService : true
+  EnrollmentService --> StudentController : throw DuplicateEnrollmentException
+  StudentController -> Browser : Redirect with error message
+else Not enrolled
+  EnrollmentRepository --> EnrollmentService : false
+  EnrollmentService -> EnrollmentRepository : save(enrollment)
+  EnrollmentRepository -> MySQL : INSERT enrollment
+  MySQL --> EnrollmentRepository : Saved enrollment
+  EnrollmentService --> StudentController : Enrollment
+  StudentController -> Browser : Redirect with success message
+end
+
+Browser --> Student : Show course details and message
+@enduml

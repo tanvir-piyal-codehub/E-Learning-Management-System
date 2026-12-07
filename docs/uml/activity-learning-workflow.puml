@@ -1,0 +1,53 @@
+@startuml
+start
+
+|User|
+:Register or log in;
+
+|Student|
+:Browse or search courses;
+:Open course details;
+
+if (Already enrolled?) then (yes)
+  :Show already-enrolled message;
+else (no)
+  |System|
+  :Save enrollment in MySQL;
+endif
+
+|Student|
+:View course lessons;
+if (Mark a lesson complete?) then (yes)
+  |System|
+  :Save lesson progress;
+  :Calculate completed lessons / total lessons;
+endif
+
+|Student|
+if (Take a quiz?) then (yes)
+  :Submit selected answers;
+  |System|
+  :Calculate score;
+  :Save quiz result;
+endif
+
+|Student|
+if (Submit an assignment?) then (yes)
+  :Submit assignment text;
+  |Instructor|
+  :Review the submission;
+  :Enter grade and feedback;
+  |System|
+  :Save grade and feedback;
+  |Student|
+  :View grade and feedback;
+endif
+
+stop
+
+note right
+  Quiz and assignment work are optional and independent.
+  The application does not require lesson completion
+  before a quiz or assignment can be submitted.
+end note
+@enduml

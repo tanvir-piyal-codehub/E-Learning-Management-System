@@ -1,0 +1,120 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity users {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR
+  email : VARCHAR <<UNIQUE>>
+  password : VARCHAR
+  role : VARCHAR <<discriminator>>
+}
+
+entity courses {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR
+  description : TEXT
+  category : VARCHAR
+  instructor_id : BIGINT <<FK: users.id>>
+}
+
+entity enrollments {
+  * id : BIGINT <<PK>>
+  --
+  student_id : BIGINT <<FK: users.id>>
+  course_id : BIGINT <<FK: courses.id>>
+  enrollment_date : DATE
+  --
+  UNIQUE(student_id, course_id)
+}
+
+entity lessons {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR
+  content : TEXT
+  lesson_order : INT
+  course_id : BIGINT <<FK: courses.id>>
+}
+
+entity lesson_progress {
+  * id : BIGINT <<PK>>
+  --
+  student_id : BIGINT <<FK: users.id>>
+  lesson_id : BIGINT <<FK: lessons.id>>
+  completed : BOOLEAN
+  UNIQUE(student_id, lesson_id)
+}
+
+entity quizzes {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR
+  course_id : BIGINT <<FK: courses.id>>
+}
+
+entity questions {
+  * id : BIGINT <<PK>>
+  --
+  question_text : TEXT
+  option_a : VARCHAR
+  option_b : VARCHAR
+  option_c : VARCHAR
+  option_d : VARCHAR
+  correct_answer : VARCHAR
+  quiz_id : BIGINT <<FK: quizzes.id>>
+}
+
+entity quiz_results {
+  * id : BIGINT <<PK>>
+  --
+  student_id : BIGINT <<FK: users.id>>
+  quiz_id : BIGINT <<FK: quizzes.id>>
+  score : INT
+  total_questions : INT
+  date : DATETIME
+}
+
+entity assignments {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR
+  description : TEXT
+  deadline : DATE
+  course_id : BIGINT <<FK: courses.id>>
+}
+
+entity submissions {
+  * id : BIGINT <<PK>>
+  --
+  assignment_id : BIGINT <<FK: assignments.id>>
+  student_id : BIGINT <<FK: users.id>>
+  submission_text : TEXT
+  grade : VARCHAR
+  feedback : TEXT
+  submission_date : DATETIME
+}
+
+users ||--o{ courses : instructor_id
+users ||--o{ enrollments : student_id
+courses ||--o{ enrollments : course_id
+courses ||--o{ lessons : course_id
+users ||--o{ lesson_progress : student_id
+lessons ||--o{ lesson_progress : lesson_id
+courses ||--o{ quizzes : course_id
+quizzes ||--o{ questions : quiz_id
+users ||--o{ quiz_results : student_id
+quizzes ||--o{ quiz_results : quiz_id
+courses ||--o{ assignments : course_id
+assignments ||--o{ submissions : assignment_id
+users ||--o{ submissions : student_id
+
+note right of users
+  User inheritance uses one table.
+  role stores STUDENT, INSTRUCTOR, or ADMIN.
+  Foreign keys to users represent the matching role
+  (for example, instructor_id refers to an INSTRUCTOR row).
+end note
+@enduml

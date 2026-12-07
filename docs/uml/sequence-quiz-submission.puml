@@ -1,0 +1,37 @@
+@startuml
+actor Student
+participant Browser
+participant StudentController
+participant QuizService
+participant QuizRepository
+participant QuestionRepository
+participant QuizResultRepository
+database MySQL
+
+Student -> Browser : Answer quiz and submit
+Browser -> StudentController : POST /student/quizzes/{quizId}/submit
+StudentController -> StudentController : Check session and build answer map
+StudentController -> QuizService : getQuizById(quizId)
+QuizService -> QuizRepository : findById(quizId)
+QuizRepository -> MySQL : SELECT quiz
+MySQL --> QuizRepository : Quiz row
+QuizRepository --> QuizService : Quiz
+QuizService --> StudentController : Quiz
+StudentController -> QuizService : submitQuiz(student, quiz, answers)
+QuizService -> QuestionRepository : findByQuiz(quiz)
+QuestionRepository -> MySQL : SELECT quiz questions
+MySQL --> QuestionRepository : Question rows
+QuestionRepository --> QuizService : Questions
+
+loop For each question
+  QuizService -> QuizService : Compare submitted answer with correct answer
+end
+
+QuizService -> QuizResultRepository : save(score, totalQuestions, date)
+QuizResultRepository -> MySQL : INSERT quiz result
+MySQL --> QuizResultRepository : Saved quiz result
+QuizResultRepository --> QuizService : QuizResult
+QuizService --> StudentController : QuizResult
+StudentController -> Browser : Redirect to /student/quiz-results
+Browser --> Student : Show success message and saved score
+@enduml

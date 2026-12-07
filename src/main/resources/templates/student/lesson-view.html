@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lesson - ELMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-4">
+    <a class="navbar-brand" th:href="@{/student/dashboard}">ELMS Student</a>
+    <div class="navbar-nav me-auto">
+        <a class="nav-link" th:href="@{/student/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/student/courses}">Browse Courses</a>
+        <a class="nav-link" th:href="@{/student/my-courses}">My Courses</a>
+        <a class="nav-link" th:href="@{/student/quiz-results}">Quiz Results</a>
+        <a class="nav-link" th:href="@{/student/assignments}">Assignments</a>
+        <a class="nav-link" th:href="@{/student/profile}">Profile</a>
+    </div>
+    <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Logout</a>
+</nav>
+
+<div class="container mt-4">
+    <a th:href="@{/student/courses/{id}(id=${lesson.course.id})}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Back to Course</a>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <small class="text-muted" th:text="${lesson.course.title}"></small>
+            <h3 class="mb-0" th:text="'Lesson ' + ${lesson.lessonOrder} + ': ' + ${lesson.title}">Lesson Title</h3>
+        </div>
+        <div class="card-body">
+            <p style="white-space: pre-line;" th:text="${lesson.content}">Lesson content...</p>
+        </div>
+        <div class="card-footer bg-white">
+            <span th:if="${completed}" class="badge bg-success fs-6">Completed</span>
+            <form th:unless="${completed}" th:action="@{/student/lessons/{id}/complete(id=${lesson.id})}" method="post">
+                <button type="submit" class="btn btn-success">Mark as Completed</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

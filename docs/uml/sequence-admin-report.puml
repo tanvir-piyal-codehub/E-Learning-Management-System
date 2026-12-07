@@ -1,0 +1,59 @@
+@startuml
+actor Administrator
+participant Browser
+participant AdminController
+participant AdminStatisticsService
+participant "ExecutorService worker thread" as Worker
+participant UserService
+participant CourseService
+participant EnrollmentService
+participant UserRepository
+participant CourseRepository
+participant EnrollmentRepository
+database MySQL
+
+Administrator -> Browser : Click Generate report
+Browser -> AdminController : POST /admin/reports/generate
+AdminController -> AdminController : Check Admin session
+AdminController -> AdminStatisticsService : generateReport()
+AdminStatisticsService -> Worker : submit(report task)
+AdminStatisticsService --> AdminController : Return without waiting
+AdminController --> Browser : Redirect to /admin/reports
+
+group Background worker gathers counts sequentially
+  Worker -> UserService : countStudents()
+  UserService -> UserRepository : countStudents()
+  UserRepository -> MySQL : Count student rows
+  MySQL --> UserRepository : Student count
+  UserRepository --> UserService : Student count
+  UserService --> Worker : Student count
+
+  Worker -> UserService : countInstructors()
+  UserService -> UserRepository : countInstructors()
+  UserRepository -> MySQL : Count instructor rows
+  MySQL --> UserRepository : Instructor count
+  UserRepository --> UserService : Instructor count
+  UserService --> Worker : Instructor count
+
+  Worker -> CourseService : countCourses()
+  CourseService -> CourseRepository : count()
+  CourseRepository -> MySQL : Count course rows
+  MySQL --> CourseRepository : Course count
+  CourseRepository --> CourseService : Course count
+  CourseService --> Worker : Course count
+
+  Worker -> EnrollmentService : countEnrollments()
+  EnrollmentService -> EnrollmentRepository : count()
+  EnrollmentRepository -> MySQL : Count enrollment rows
+  MySQL --> EnrollmentRepository : Enrollment count
+  EnrollmentRepository --> EnrollmentService : Enrollment count
+  EnrollmentService --> Worker : Enrollment count
+  Worker -> AdminStatisticsService : Store report and status
+end
+
+Browser -> AdminController : GET /admin/reports (page refresh)
+AdminController -> AdminStatisticsService : Read status and report
+AdminStatisticsService --> AdminController : Current status/report
+AdminController --> Browser : Render report page
+Browser --> Administrator : Show progress or completed report
+@enduml

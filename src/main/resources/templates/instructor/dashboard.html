@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instructor Dashboard - ELMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+    <a class="navbar-brand" th:href="@{/instructor/dashboard}">ELMS Instructor</a>
+    <div class="navbar-nav me-auto">
+        <a class="nav-link active" th:href="@{/instructor/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/instructor/courses}">My Courses</a>
+        <a class="nav-link" th:href="@{/instructor/courses/new}">Create Course</a>
+        <a class="nav-link" th:href="@{/instructor/profile}">Profile</a>
+    </div>
+    <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Logout</a>
+</nav>
+
+<div class="container mt-4">
+    <h2>Welcome, <span th:text="${instructor.name}">Instructor</span>!</h2>
+    <p class="text-muted">Create courses, add lessons and quizzes, and grade student assignments.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-primary">My Courses</h5>
+                    <h2 th:text="${courseCount}">0</h2>
+                    <a th:href="@{/instructor/courses}" class="btn btn-sm btn-outline-primary mt-2">Manage Courses</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-success">Total Enrollments</h5>
+                    <h2 th:text="${totalEnrollments}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-dark">Quick Action</h5>
+                    <a th:href="@{/instructor/courses/new}" class="btn btn-success mt-3">+ Create New Course</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty methods
+
+package "model" {
+  abstract class User {
+    #id : Long
+    #name : String
+    #email : String
+    #password : String
+    {abstract} +getDashboardType() : String
+    {abstract} +getRole() : String
+  }
+
+  class Student
+  class Instructor
+  class Admin
+
+  class Course {
+    -id : Long
+    -title : String
+    -description : String
+    -category : String
+  }
+
+  class Enrollment {
+    -id : Long
+    -enrollmentDate : LocalDate
+  }
+
+  class Lesson {
+    -id : Long
+    -title : String
+    -content : String
+    -lessonOrder : int
+  }
+
+  class LessonProgress {
+    -id : Long
+    -completed : boolean
+  }
+
+  class Quiz {
+    -id : Long
+    -title : String
+  }
+
+  class Question {
+    -id : Long
+    -questionText : String
+    -optionA : String
+    -optionB : String
+    -optionC : String
+    -optionD : String
+    -correctAnswer : String
+  }
+
+  class QuizResult {
+    -id : Long
+    -score : int
+    -totalQuestions : int
+    -date : LocalDateTime
+  }
+
+  class Assignment {
+    -id : Long
+    -title : String
+    -description : String
+    -deadline : LocalDate
+  }
+
+  class Submission {
+    -id : Long
+    -submissionText : String
+    -grade : String
+    -feedback : String
+    -submissionDate : LocalDateTime
+  }
+
+  interface ProgressTrackable {
+    +calculateProgress(completedLessons : int, totalLessons : int) : double
+  }
+}
+
+package "service" {
+  class ProgressService
+  class UserService
+  class CourseService
+  class EnrollmentService
+  class LessonService
+  class QuizService
+  class AssignmentService
+  class AdminStatisticsService
+}
+
+package "controller" {
+  class AuthController
+  class StudentController
+  class InstructorController
+  class AdminController
+}
+
+package "repository" {
+  interface UserRepository
+  interface CourseRepository
+  interface EnrollmentRepository
+  interface LessonRepository
+  interface LessonProgressRepository
+  interface QuizRepository
+  interface QuestionRepository
+  interface QuizResultRepository
+  interface AssignmentRepository
+  interface SubmissionRepository
+}
+
+User <|-- Student
+User <|-- Instructor
+User <|-- Admin
+ProgressTrackable <|.. ProgressService
+
+Instructor "1" <-- "0..*" Course : instructor
+Student "1" <-- "0..*" Enrollment : student
+Course "1" <-- "0..*" Enrollment : course
+Course "1" <-- "0..*" Lesson : course
+Student "1" <-- "0..*" LessonProgress : student
+Lesson "1" <-- "0..*" LessonProgress : lesson
+Course "1" <-- "0..*" Quiz : course
+Quiz "1" <-- "0..*" Question : quiz
+Student "1" <-- "0..*" QuizResult : student
+Quiz "1" <-- "0..*" QuizResult : quiz
+Course "1" <-- "0..*" Assignment : course
+Assignment "1" <-- "0..*" Submission : assignment
+Student "1" <-- "0..*" Submission : student
+
+ProgressService ..> LessonProgressRepository
+ProgressService ..> LessonRepository
+UserService ..> UserRepository
+CourseService ..> CourseRepository
+EnrollmentService ..> EnrollmentRepository
+LessonService ..> LessonRepository
+QuizService ..> QuizRepository
+QuizService ..> QuestionRepository
+QuizService ..> QuizResultRepository
+AssignmentService ..> AssignmentRepository
+AssignmentService ..> SubmissionRepository
+AdminStatisticsService ..> UserService
+AdminStatisticsService ..> CourseService
+AdminStatisticsService ..> EnrollmentService
+
+AuthController ..> UserService
+StudentController ..> CourseService
+StudentController ..> EnrollmentService
+StudentController ..> LessonService
+StudentController ..> ProgressService
+StudentController ..> QuizService
+StudentController ..> AssignmentService
+InstructorController ..> CourseService
+InstructorController ..> LessonService
+InstructorController ..> QuizService
+InstructorController ..> AssignmentService
+InstructorController ..> EnrollmentService
+AdminController ..> UserService
+AdminController ..> CourseService
+AdminController ..> EnrollmentService
+AdminController ..> AdminStatisticsService
+
+note right of User
+  JPA uses SINGLE_TABLE inheritance:
+  Student, Instructor, and Admin rows
+  share the users table and role discriminator.
+end note
+
+note bottom of Course
+  Associations shown are stored on the many-to-one
+  side in the entity classes. There are no JPA
+  collection fields on the parent entities.
+end note
+@enduml

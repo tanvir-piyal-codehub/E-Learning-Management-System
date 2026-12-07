@@ -1,0 +1,37 @@
+@startuml
+actor Instructor
+participant Browser
+participant InstructorController
+participant AssignmentService
+participant SubmissionRepository
+database MySQL
+
+Instructor -> Browser : Enter grade and feedback
+Browser -> InstructorController : POST /instructor/submissions/{id}/grade
+InstructorController -> InstructorController : Check instructor session
+InstructorController -> AssignmentService : getSubmissionById(id) for ownership check
+AssignmentService -> SubmissionRepository : findById(id)
+SubmissionRepository -> MySQL : SELECT submission and assignment
+MySQL --> SubmissionRepository : Submission row
+SubmissionRepository --> AssignmentService : Submission
+AssignmentService --> InstructorController : Submission
+InstructorController -> InstructorController : Check course belongs to instructor
+
+alt Instructor owns the course
+  InstructorController -> AssignmentService : gradeSubmission(id, grade, feedback)
+  AssignmentService -> SubmissionRepository : findById(id)
+  SubmissionRepository -> MySQL : SELECT submission
+  MySQL --> SubmissionRepository : Submission row
+  SubmissionRepository --> AssignmentService : Submission
+  AssignmentService -> AssignmentService : Set grade and feedback
+  AssignmentService -> SubmissionRepository : save(submission)
+  SubmissionRepository -> MySQL : UPDATE submission
+  MySQL --> SubmissionRepository : Updated submission
+  AssignmentService --> InstructorController : Graded submission
+  InstructorController -> Browser : Redirect to submissions with success message
+else Instructor does not own the course
+  InstructorController -> Browser : Redirect to instructor course list
+end
+
+Browser --> Instructor : Show submissions or access-denied redirect
+@enduml

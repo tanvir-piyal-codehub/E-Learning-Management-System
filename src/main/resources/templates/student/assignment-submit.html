@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Submit Assignment - ELMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-4">
+    <a class="navbar-brand" th:href="@{/student/dashboard}">ELMS Student</a>
+    <div class="navbar-nav me-auto">
+        <a class="nav-link" th:href="@{/student/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/student/courses}">Browse Courses</a>
+        <a class="nav-link" th:href="@{/student/my-courses}">My Courses</a>
+        <a class="nav-link" th:href="@{/student/quiz-results}">Quiz Results</a>
+        <a class="nav-link active" th:href="@{/student/assignments}">Assignments</a>
+        <a class="nav-link" th:href="@{/student/profile}">Profile</a>
+    </div>
+    <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Logout</a>
+</nav>
+
+<div class="container mt-4">
+    <a th:href="@{/student/assignments}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Back to Assignments</a>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <small class="text-muted" th:text="${assignment.course.title}"></small>
+            <h3 th:text="${assignment.title}">Assignment Title</h3>
+            <p th:text="${assignment.description}">Description</p>
+            <p class="text-muted">Deadline: <strong th:text="${assignment.deadline}">Date</strong></p>
+        </div>
+    </div>
+
+    <div th:if="${submission != null && submission.grade != null}" class="alert alert-info">
+        <h5>Instructor Evaluation</h5>
+        <p class="mb-1"><strong>Grade:</strong> <span th:text="${submission.grade}"></span></p>
+        <p class="mb-0"><strong>Feedback:</strong> <span th:text="${submission.feedback}"></span></p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5>Your Submission</h5>
+            <form th:action="@{/student/assignments/{id}/submit(id=${assignment.id})}" method="post">
+                <div class="mb-3">
+                    <textarea name="submissionText" rows="6" class="form-control"
+                              placeholder="Write your assignment answer here..."
+                              th:text="${submission != null ? submission.submissionText : ''}" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Submit Assignment</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
