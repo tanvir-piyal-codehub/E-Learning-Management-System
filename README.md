@@ -1,6 +1,10 @@
 # E-Learning Management System (ELMS)
 
-A university OOP lab project built with Java, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, and MySQL.
+**Live demo:** [Open ELMS](https://e-learning-management-system-production.up.railway.app)
+
+## About
+
+E-Learning Management System (ELMS) is a university OOP lab project for managing online courses and learning activities. Students can browse and enroll in courses, study lessons, track progress, take quizzes, and submit assignments. Instructors can manage course materials and grade submissions, while administrators can oversee users and courses. The application is built with Java, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, and MySQL.
 
 ## Features
 
