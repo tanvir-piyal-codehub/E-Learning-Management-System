@@ -1,55 +1,133 @@
-# E-Learning Management System (ELMS)
+# 🎓 E-Learning Management System (ELMS)
 
-**Live demo:** [Open ELMS](https://e-learning-management-system-production.up.railway.app)
+An academic e-learning website built with Java and Spring Boot for an Object-Oriented Programming Lab project.
 
-## About
+<p align="center">
+  <a href="https://e-learning-management-system-production.up.railway.app"><strong>🚀 Open the live demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/tanvir-piyal-codehub/E-Learning-Management-System">Source code</a>
+</p>
 
-E-Learning Management System (ELMS) is a university OOP lab project for managing online courses and learning activities. Students can browse and enroll in courses, study lessons, track progress, take quizzes, and submit assignments. Instructors can manage course materials and grade submissions, while administrators can oversee users and courses. The application is built with Java, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, and MySQL.
+## 📖 About
 
-## Features
+ELMS brings students, instructors, and administrators together in one web application. Students can discover courses, enroll, study lessons, follow their progress, take quizzes, and submit assignments. Instructors can manage course materials and grade submissions. Administrators can manage users and courses and view system statistics.
 
-- **Student:** browse and search courses, enroll, read lessons, track lesson completion, take quizzes, submit assignments, and view results.
-- **Instructor:** manage courses, lessons, quizzes and questions; create assignments; view submissions and grade them.
-- **Administrator:** view system counts and enrollments, manage users and courses, and generate a background statistics report.
-- Session-based login, input checks, custom exceptions, and role-specific pages.
+The project uses a simple MVC structure so its Java OOP and Spring Boot concepts are clear and suitable for a university project and viva.
 
-## Requirements
+## ✨ Features
 
-- Java 27 (the version configured in `pom.xml`)
+### 👩‍🎓 Student
+
+- Register, log in, and view a student dashboard
+- Browse and search courses, view course details, and enroll
+- Read lessons and mark them complete
+- Track course progress
+- Take multiple-choice quizzes and view results
+- View assignments, submit answers, and review grades and feedback
+- View profile information
+
+### 👩‍🏫 Instructor
+
+- Create and manage courses and lessons
+- Create quizzes and manage quiz questions
+- Create assignments
+- View student submissions and provide grades and feedback
+- View course statistics
+
+### 🛠️ Administrator
+
+- View system statistics and enrollments
+- Manage users and courses
+- Generate a background statistics report
+
+## 🧰 Technology stack
+
+| Area | Technology |
+|---|---|
+| Language | Java 27 |
+| Application framework | Spring Boot, Spring MVC |
+| User interface | Thymeleaf, HTML, CSS, JavaScript |
+| Database | MySQL |
+| Persistence | Spring Data JPA, Hibernate |
+| Build | Maven |
+| Hosting | Railway |
+
+## 🏗️ Application flow
+
+```text
+Browser and Thymeleaf pages
+           ↓
+Spring MVC controllers
+           ↓
+Services (application rules)
+           ↓
+Spring Data JPA repositories
+           ↓
+         MySQL
+```
+
+The application is organized into controllers, services, repositories, models, exceptions, and configuration. This separation keeps page handling, application rules, and database access in understandable places.
+
+## 🧠 OOP concepts demonstrated
+
+- **Encapsulation:** model fields are private and accessed through methods.
+- **Inheritance and abstraction:** `Student`, `Instructor`, and `Admin` extend the abstract `User` class.
+- **Polymorphism:** role-specific dashboard behavior is selected through `User` methods.
+- **Interface:** `ProgressTrackable` defines course progress behavior.
+- **Exception handling:** custom exceptions and a global handler display friendly error pages.
+- **Multithreading:** administrator statistics reports run as a background task.
+- **Event-driven web flow:** browser forms send HTTP requests to Spring MVC controllers.
+
+## 🗃️ Main data models
+
+The application uses JPA entities for users, courses, enrollments, lessons, lesson progress, quizzes, questions, quiz results, assignments, and submissions. Relationships connect instructors to courses, courses to learning materials, and students to their enrollments and work.
+
+## 🚀 Run locally
+
+### Requirements
+
+- Java 27
 - MySQL
-- IntelliJ IDEA or another Java IDE
+- IntelliJ IDEA (or another Java IDE)
 
-## Run locally
+### Setup
 
-1. Start MySQL and create the `elearning_db` database, or allow the JDBC URL to create it.
-2. Copy `.env.example` to `.env` in the project root.
-3. Fill in `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` with your local MySQL settings.
-4. To seed a local administrator account, set `ELMS_ADMIN_EMAIL` and `ELMS_ADMIN_PASSWORD` in `.env`. Keep these values private.
-5. Run `ElearningApplication.java` from IntelliJ, or run:
+1. Clone the repository and open it in IntelliJ IDEA:
+
+   ```bash
+   git clone https://github.com/tanvir-piyal-codehub/E-Learning-Management-System.git
+   cd E-Learning-Management-System
+   ```
+
+2. Create a MySQL database named `elearning_db`.
+3. Copy `.env.example` to `.env` in the project root.
+4. Edit `.env` and enter your local MySQL settings for `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`.
+5. To create the initial administrator account, set `ELMS_ADMIN_EMAIL` and `ELMS_ADMIN_PASSWORD` in `.env`.
+6. Start the application:
 
    ```powershell
    .\mvnw.cmd spring-boot:run
    ```
 
-6. Open [http://localhost:8080](http://localhost:8080).
+7. Open [http://localhost:8080](http://localhost:8080).
 
-The `.env` file is excluded by `.gitignore`. Commit `.env.example`, but never commit `.env` or share its values.
+Keep `.env` private. It is excluded from Git; never commit it or share its values.
 
-## Run tests
+## 🧪 Tests
+
+The test suite uses the database settings in `.env`. Run it from the project root:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-The integration tests use the database configured in `.env`.
-
-## Project structure
+## 📁 Project structure
 
 ```text
 src/main/java/com/example/elearning/
-├── config/       Startup setup and password utility
-├── controller/   HTTP routes and page navigation
-├── exception/    Custom exceptions and friendly error handling
+├── config/       Application startup and configuration
+├── controller/   Web routes and page navigation
+├── exception/    Custom exceptions and global error handling
 ├── model/        JPA entities and OOP types
 ├── repository/   Spring Data JPA database interfaces
 └── service/      Application rules and background report task
@@ -60,11 +138,20 @@ src/main/resources/
 └── application.properties
 ```
 
-## Deployment
+## ☁️ Deployment
 
-See [docs/deployment-railway.md](docs/deployment-railway.md) for the Railway setup steps and required environment variables.
+The live application is hosted on Railway:
 
-## Testing plan and UML
+**[https://e-learning-management-system-production.up.railway.app](https://e-learning-management-system-production.up.railway.app)**
+
+See [docs/deployment-railway.md](docs/deployment-railway.md) for deployment setup details. The demo depends on the Railway service being available.
+
+## 📚 Project documentation
 
 - [Testing plan](docs/testing-plan.md)
-- [PlantUML source diagrams](docs/uml/README.md)
+- [UML diagrams](docs/uml/README.md)
+- [Railway deployment notes](docs/deployment-railway.md)
+
+## 👤 Author
+
+**Md. Tanvir Hossain** · [GitHub profile](https://github.com/tanvir-piyal-codehub)
