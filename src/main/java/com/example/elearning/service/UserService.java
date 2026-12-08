@@ -9,9 +9,12 @@ import com.example.elearning.model.Instructor;
 import com.example.elearning.model.Student;
 import com.example.elearning.model.User;
 import com.example.elearning.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service layer for user registration, login, and user management.
@@ -20,6 +23,9 @@ import org.springframework.stereotype.Service;
 public class UserService {
 
     private final UserRepository userRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -94,8 +100,64 @@ public class UserService {
         return userRepository.findAllInstructors();
     }
 
+    @Transactional
     public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+        User user = userRepository.findById(id).orElse(null);
+        if (user == null) {
+            return;
+        }
+
+        if (user instanceof Admin && userRepository.countAdmins() <= 1) {
+            throw new IllegalStateException("The last administrator account cannot be deleted.");
+        }
+
+        if (user instanceof Student) {
+            entityManager.createNativeQuery("DELETE FROM submissions WHERE student_id = :userId")
+                    .setParameter("userId", id).executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM quiz_results WHERE student_id = :userId")
+                    .setParameter("userId", id).executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM lesson_progress WHERE student_id = :userId")
+                    .setParameter("userId", id).executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM enrollments WHERE student_id = :userId")
+                    .setParameter("userId", id).executeUpdate();
+        } else if (user instanceof Instructor) {
+            deleteInstructorCoursesAndStudentRecords(id);
+        }
+
+        userRepository.delete(user);
+    }
+
+    private void deleteInstructorCoursesAndStudentRecords(Long instructorId) {
+        entityManager.createNativeQuery(
+                "DELETE s FROM submissions s JOIN assignments a ON a.id = s.assignment_id "
+                        + "JOIN courses c ON c.id = a.course_id WHERE c.instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE qr FROM quiz_results qr JOIN quizzes q ON q.id = qr.quiz_id "
+                        + "JOIN courses c ON c.id = q.course_id WHERE c.instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE lp FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id "
+                        + "JOIN courses c ON c.id = l.course_id WHERE c.instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE qn FROM questions qn JOIN quizzes q ON q.id = qn.quiz_id "
+                        + "JOIN courses c ON c.id = q.course_id WHERE c.instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE e FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE FROM assignments WHERE course_id IN (SELECT id FROM courses WHERE instructor_id = :instructorId)")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE FROM quizzes WHERE course_id IN (SELECT id FROM courses WHERE instructor_id = :instructorId)")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE FROM lessons WHERE course_id IN (SELECT id FROM courses WHERE instructor_id = :instructorId)")
+                .setParameter("instructorId", instructorId).executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM courses WHERE instructor_id = :instructorId")
+                .setParameter("instructorId", instructorId).executeUpdate();
     }
 
     public long countStudents() {
@@ -104,5 +166,13 @@ public class UserService {
 
     public long countInstructors() {
         return userRepository.countInstructors();
+    }
+
+    public List<Admin> getAllAdmins() {
+        return userRepository.findAllAdmins();
+    }
+
+    public long countAdmins() {
+        return userRepository.countAdmins();
     }
 }

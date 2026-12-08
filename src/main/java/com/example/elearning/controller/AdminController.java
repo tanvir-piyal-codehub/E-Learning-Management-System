@@ -61,6 +61,7 @@ public class AdminController {
         model.addAttribute("admin", session.getAttribute("loggedInUser"));
         model.addAttribute("students", userService.getAllStudents());
         model.addAttribute("instructors", userService.getAllInstructors());
+        model.addAttribute("admins", userService.getAllAdmins());
         return "admin/users";
     }
 
@@ -73,17 +74,24 @@ public class AdminController {
         }
 
         User user = userService.findById(id);
-        if (user == null || user instanceof Admin) {
-            redirectAttributes.addFlashAttribute("error", "That user cannot be deleted.");
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("error", "That user no longer exists.");
+            return "redirect:/admin/users";
+        }
+
+        User loggedInAdmin = (User) session.getAttribute("loggedInUser");
+        if (loggedInAdmin.getId().equals(id)) {
+            redirectAttributes.addFlashAttribute("error", "You cannot delete the administrator account you are using.");
             return "redirect:/admin/users";
         }
 
         try {
             userService.deleteUser(id);
             redirectAttributes.addFlashAttribute("success", "User deleted.");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         } catch (DataAccessException e) {
-            redirectAttributes.addFlashAttribute("error",
-                    "This user is connected to course records and cannot be deleted yet.");
+            redirectAttributes.addFlashAttribute("error", "The user could not be deleted. No linked records were removed.");
         }
         return "redirect:/admin/users";
     }

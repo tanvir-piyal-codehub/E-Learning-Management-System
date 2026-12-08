@@ -2,6 +2,7 @@ package com.example.elearning.repository;
 
 import com.example.elearning.model.Instructor;
 import com.example.elearning.model.Student;
+import com.example.elearning.model.Admin;
 import com.example.elearning.model.User;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,9 +25,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT i FROM Instructor i")
     List<Instructor> findAllInstructors();
 
+    @Query("SELECT a FROM Admin a")
+    List<Admin> findAllAdmins();
+
     @Query("SELECT COUNT(s) FROM Student s")
     long countStudents();
 
     @Query("SELECT COUNT(i) FROM Instructor i")
     long countInstructors();
+
+    @Query("SELECT COUNT(a) FROM Admin a")
+    long countAdmins();
 }

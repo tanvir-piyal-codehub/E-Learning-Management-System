@@ -16,13 +16,19 @@
     <section class="card shadow-sm my-3"><div class="card-header">Students</div><div class="card-body table-responsive">
         <p th:if="${students.isEmpty()}" class="text-muted">No students registered.</p>
         <table th:unless="${students.isEmpty()}" class="table table-striped align-middle mb-0"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>
-        <tr th:each="student : ${students}"><td th:text="${student.name}">Name</td><td th:text="${student.email}">Email</td><td><form th:action="@{/admin/users/{id}/delete(id=${student.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
+        <tr th:each="student : ${students}"><td th:text="${student.name}">Name</td><td th:text="${student.email}">Email</td><td><form th:action="@{/admin/users/{id}/delete(id=${student.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this student account and their enrollments, progress, quiz results, and submissions? This cannot be undone.');">Delete</button></form></td></tr>
         </tbody></table>
     </div></section>
     <section class="card shadow-sm my-3"><div class="card-header">Instructors</div><div class="card-body table-responsive">
         <p th:if="${instructors.isEmpty()}" class="text-muted">No instructors registered.</p>
         <table th:unless="${instructors.isEmpty()}" class="table table-striped align-middle mb-0"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>
-        <tr th:each="instructor : ${instructors}"><td th:text="${instructor.name}">Name</td><td th:text="${instructor.email}">Email</td><td><form th:action="@{/admin/users/{id}/delete(id=${instructor.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
+        <tr th:each="instructor : ${instructors}"><td th:text="${instructor.name}">Name</td><td th:text="${instructor.email}">Email</td><td><form th:action="@{/admin/users/{id}/delete(id=${instructor.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this instructor, their courses, and all student records in those courses? This cannot be undone.');">Delete</button></form></td></tr>
+        </tbody></table>
+    </div></section>
+    <section class="card shadow-sm my-3"><div class="card-header">Administrators</div><div class="card-body table-responsive">
+        <p th:if="${admins.isEmpty()}" class="text-muted">No administrators found.</p>
+        <table th:unless="${admins.isEmpty()}" class="table table-striped align-middle mb-0"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>
+        <tr th:each="admin : ${admins}"><td th:text="${admin.name}">Name</td><td th:text="${admin.email}">Email</td><td><form th:action="@{/admin/users/{id}/delete(id=${admin.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this administrator account? The last admin and the account currently in use cannot be deleted.');">Delete</button></form></td></tr>
         </tbody></table>
     </div></section>
 </main>
