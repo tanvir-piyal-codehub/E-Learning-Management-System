@@ -110,7 +110,7 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success", "Course deleted.");
         } catch (DataAccessException e) {
             redirectAttributes.addFlashAttribute("error",
-                    "This course has lessons, enrollments, or other records. Remove those records first.");
+                    "The course could not be deleted because the database rejected the request. No related records were removed.");
         }
         return "redirect:/admin/courses";
     }

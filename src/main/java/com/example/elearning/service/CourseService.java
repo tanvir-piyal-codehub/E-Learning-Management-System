@@ -5,8 +5,11 @@ import com.example.elearning.exception.InvalidSubmissionException;
 import com.example.elearning.model.Course;
 import com.example.elearning.model.Instructor;
 import com.example.elearning.repository.CourseRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service layer for creating, editing, deleting, and searching Courses.
@@ -15,6 +18,9 @@ import org.springframework.stereotype.Service;
 public class CourseService {
 
     private final CourseRepository courseRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public CourseService(CourseRepository courseRepository) {
         this.courseRepository = courseRepository;
@@ -39,7 +45,37 @@ public class CourseService {
         return courseRepository.save(course);
     }
 
+    @Transactional
     public void deleteCourse(Long id) {
+        // Remove dependent student records and course content in foreign-key order.
+        entityManager.createNativeQuery(
+                "DELETE s FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE qr FROM quiz_results qr JOIN quizzes q ON q.id = qr.quiz_id WHERE q.course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE lp FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE l.course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery(
+                "DELETE qn FROM questions qn JOIN quizzes q ON q.id = qn.quiz_id WHERE q.course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM enrollments WHERE course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM assignments WHERE course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM quizzes WHERE course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM lessons WHERE course_id = :courseId")
+                .setParameter("courseId", id)
+                .executeUpdate();
         courseRepository.deleteById(id);
     }
 

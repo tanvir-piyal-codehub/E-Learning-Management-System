@@ -16,7 +16,7 @@
     <div class="card shadow-sm mt-3"><div class="card-body table-responsive">
         <p th:if="${courses.isEmpty()}" class="text-muted">No courses have been created yet.</p>
         <table th:unless="${courses.isEmpty()}" class="table table-striped align-middle mb-0"><thead><tr><th>Title</th><th>Category</th><th>Instructor</th><th>Action</th></tr></thead><tbody>
-        <tr th:each="course : ${courses}"><td th:text="${course.title}">Title</td><td th:text="${course.category}">Category</td><td th:text="${course.instructor.name}">Instructor</td><td><form th:action="@{/admin/courses/{id}/delete(id=${course.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
+        <tr th:each="course : ${courses}"><td th:text="${course.title}">Title</td><td th:text="${course.category}">Category</td><td th:text="${course.instructor.name}">Instructor</td><td><form th:action="@{/admin/courses/{id}/delete(id=${course.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this course, including its lessons, enrollments, progress, quizzes, results, assignments, and submissions? This cannot be undone.');">Delete</button></form></td></tr>
         </tbody></table>
     </div></div>
 </main>

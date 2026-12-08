@@ -202,8 +202,7 @@ public class InstructorController {
             redirectAttributes.addFlashAttribute("success", "Course deleted.");
         } catch (DataAccessException e) {
             redirectAttributes.addFlashAttribute("error",
-                    "This course has lessons, enrollments, quizzes, assignments, or student work linked to it. "
-                            + "Remove those records first, or keep the course to preserve student history.");
+                    "The course could not be deleted because the database rejected the request. No related records were removed.");
         }
         return "redirect:/instructor/courses";
     }
