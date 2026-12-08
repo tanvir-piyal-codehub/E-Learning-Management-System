@@ -18,6 +18,7 @@ import com.example.elearning.service.QuizService;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -196,8 +197,14 @@ public class InstructorController {
             return "redirect:/instructor/courses";
         }
 
-        courseService.deleteCourse(id);
-        redirectAttributes.addFlashAttribute("success", "Course deleted.");
+        try {
+            courseService.deleteCourse(id);
+            redirectAttributes.addFlashAttribute("success", "Course deleted.");
+        } catch (DataAccessException e) {
+            redirectAttributes.addFlashAttribute("error",
+                    "This course has lessons, enrollments, quizzes, assignments, or student work linked to it. "
+                            + "Remove those records first, or keep the course to preserve student history.");
+        }
         return "redirect:/instructor/courses";
     }
 

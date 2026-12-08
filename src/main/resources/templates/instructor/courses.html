@@ -26,6 +26,7 @@
     </div>
 
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
     <div th:if="${courses.isEmpty()}" class="alert alert-info">You haven't created any courses yet.</div>
 
     <div th:unless="${courses.isEmpty()}" class="table-responsive">
